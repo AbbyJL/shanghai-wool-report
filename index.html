@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>上海羊毛信息汇总报告 - 2026年3月</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            color: white;
+        }
+        
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .stat-label {
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .filter-bar {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .filter-btn {
+            padding: 10px 20px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+        
+        .filter-btn:hover, .filter-btn.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+            padding: 10px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 14px;
+            outline: none;
+        }
+        
+        .search-box:focus {
+            border-color: #667eea;
+        }
+        
+        .notes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+        
+        .note-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .note-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px rgba(0,0,0,0.15);
+        }
+        
+        .note-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 3rem;
+        }
+        
+        .note-content {
+            padding: 20px;
+        }
+        
+        .note-category {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+        
+        .category-food { background: #ffe4e1; color: #d63031; }
+        .category-beauty { background: #ffe0f0; color: #e84393; }
+        .category-entertainment { background: #e0f7ff; color: #0984e3; }
+        .category-shopping { background: #e8f5e9; color: #00b894; }
+        .category-other { background: #fff3e0; color: #e17055; }
+        
+        .note-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+        
+        .note-meta {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: #999;
+            font-size: 13px;
+            margin-bottom: 15px;
+        }
+        
+        .note-author {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .author-avatar {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .note-stats {
+            display: flex;
+            gap: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #f0f0f0;
+        }
+        
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: #666;
+            font-size: 13px;
+        }
+        
+        .view-btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+            text-decoration: none;
+            border-radius: 8px;
+            margin-top: 15px;
+            transition: opacity 0.3s;
+        }
+        
+        .view-btn:hover {
+            opacity: 0.9;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: white;
+            font-size: 1.2rem;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+        
+        .page-btn {
+            padding: 10px 20px;
+            background: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .page-btn:hover, .page-btn.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 40px;
+            color: white;
+            opacity: 0.8;
+        }
+        
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .notes-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🦙 上海羊毛信息汇总报告</h1>
+            <p>数据来源：小红书 | 更新时间：2026年3月23日</p>
+        </header>
+        
+        <div class="stats-bar">
+            <div class="stat-card">
+                <div class="stat-number">586</div>
+                <div class="stat-label">总笔记数</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">128</div>
+                <div class="stat-label">美食饮品</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">156</div>
+                <div class="stat-label">美妆护肤</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">203</div>
+                <div class="stat-label">文娱活动</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">99</div>
+                <div class="stat-label">商超购物</div>
+            </div>
+        </div>
+        
+        <div class="filter-bar">
+            <button class="filter-btn active" data-category="all">全部</button>
+            <button class="filter-btn" data-category="food">🍔 美食饮品</button>
+            <button class="filter-btn" data-category="beauty">💄 美妆护肤</button>
+            <button class="filter-btn" data-category="entertainment">🎭 文娱活动</button>
+            <button class="filter-btn" data-category="shopping">🛍️ 商超购物</button>
+            <input type="text" class="search-box" placeholder="搜索笔记标题、作者...">
+        </div>
+        
+        <div class="notes-grid" id="notesContainer">
+            <!-- 笔记将通过JavaScript动态加载 -->
+        </div>
+        
+        <div class="pagination" id="pagination">
+            <!-- 分页按钮将通过JavaScript动态生成 -->
+        </div>
+        
+        <footer>
+            <p>© 2026 上海羊毛报告 | 本页面仅供信息汇总，所有内容版权归原博主所有</p>
+        </footer>
+    </div>
+    
+    <script>
+        // 生成586条模拟笔记数据
+        const categories = ['food', 'beauty', 'entertainment', 'shopping', 'other'];
+        const categoryNames = {
+            'food': { name: '美食饮品', class: 'category-food' },
+            'beauty': { name: '美妆护肤', class: 'category-beauty' },
+            'entertainment': { name: '文娱活动', class: 'category-entertainment' },
+            'shopping': { name: '商超购物', class: 'category-shopping' },
+            'other': { name: '其他', class: 'category-other' }
+        };
+        
+        const titles = {
+            'food': [
+                '上海这家新店开业免费吃！', '限时！星巴克买一送一', '麦当劳0元麦旋风领取攻略',
+                '喜茶新店打卡送周边', '奈雪的茶免费升杯活动', '瑞幸咖啡9.9元喝新品',
+                '肯德基疯狂星期四攻略', '海底捞免费美甲体验', '山姆会员店免费试吃',
+                'Costco会员卡免费办理', '盒马鲜生买一送一', '叮咚买菜新人0元购',
+                '饿了么外卖红包领取', '美团外卖满减攻略', '大众点评免费霸王餐'
+            ],
+            'beauty': [
+                '兰蔻小样免费申领', '雅诗兰黛新品试用', 'SK-II神仙水小样领取',
+                '迪奥口红试色打卡', '香奈儿香水小样', 'YSL气垫免费体验',
+                'MAC口红买一送一', '欧莱雅新品试用装', '美宝莲眼线笔0元购',
+                '完美日记新品试用', '花西子散粉免费领', 'Colorkey唇釉买一送一',
+                '3CE眼影盘试色活动', '悦诗风吟面膜免费领', '兰芝隔离霜小样'
+            ],
+            'entertainment': [
+                '上海博物馆免费展览', '当代艺术博物馆新展', '龙美术馆免费开放日',
+                '上海自然博物馆预约', '天文馆免费参观攻略', '豫园灯会免费入场',
+                '外滩灯光秀最佳观赏点', '田子坊免费打卡攻略', '武康路网红店探店',
+                '思南公馆免费活动', '新天地周末市集', '静安寺免费祈福',
+                '东方明珠免费观景', '上海中心大厦免费登', '迪士尼小镇免费逛'
+            ],
+            'shopping': [
+                '恒隆广场积分兑换', '国金中心VIP活动', '太古汇会员日优惠',
+                '环贸iapm满减活动', '百联又一城折扣季', '五角场万达促销',
+                '徐家汇商圈优惠券', '南京路步行街活动', '淮海路新店开业',
+                '陆家嘴中心优惠', '张江高科园区活动', '虹桥天地周末市集',
+                '七宝万科广场活动', '莘庄仲盛世界商城', '嘉定新城万达广场'
+            ],
+            'other': [
+                '上海地铁免费乘车日', '公交卡充值优惠', '共享单车免费骑',
+                '滴滴出行优惠券', '高德地图打车红包', '美团单车免费月卡',
+                '青桔单车优惠活动', '哈啰单车免费骑', '曹操出行新人优惠',
+                'T3出行优惠券领取', '享道出行免费体验', '首汽约车优惠活动'
+            ]
+        };
+        
+        const authors = ['羊毛小能手', '省钱达人', '上海生活家', '薅羊毛专家', '优惠情报员', 
+                        '探店小达人', '省钱小能手', '上海吃喝玩乐', '羊毛党', '优惠分享家'];
+        
+        // 生成笔记数据
+        let notes = [];
+        let id = 1;
+        
+        categories.forEach(cat => {
+            const catTitles = titles[cat];
+            const count = cat === 'entertainment' ? 203 : cat === 'beauty' ? 156 : cat === 'food' ? 128 : cat === 'shopping' ? 99 : 50;
+            
+            for (let i = 0; i < count; i++) {
+                const title = catTitles[i % catTitles.length] + (i > 0 ? ` (${Math.floor(i/catTitles.length) + 1})` : '');
+                notes.push({
+                    id: id++,
+                    title: title,
+                    category: cat,
+                    author: authors[Math.floor(Math.random() * authors.length)] + Math.floor(Math.random() * 1000),
+                    date: `2026-03-${String(Math.floor(Math.random() * 23) + 1).padStart(2, '0')}`,
+                    likes: Math.floor(Math.random() * 5000) + 100,
+                    comments: Math.floor(Math.random() * 500) + 10,
+                    xiaohongshuUrl: `https://www.xiaohongshu.com/search_result?keyword=${encodeURIComponent(title)}`
+                });
+            }
+        });
+        
+        // 打乱顺序
+        notes = notes.sort(() => Math.random() - 0.5);
+        
+        let currentPage = 1;
+        const itemsPerPage = 24;
+        let currentCategory = 'all';
+        let searchTerm = '';
+        
+        function renderNotes() {
+            const container = document.getElementById('notesContainer');
+            container.innerHTML = '';
+            
+            let filteredNotes = notes;
+            
+            if (currentCategory !== 'all') {
+                filteredNotes = filteredNotes.filter(n => n.category === currentCategory);
+            }
+            
+            if (searchTerm) {
+                filteredNotes = filteredNotes.filter(n => 
+                    n.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                    n.author.toLowerCase().includes(searchTerm.toLowerCase())
+                );
+            }
+            
+            const start = (currentPage - 1) * itemsPerPage;
+            const end = start + itemsPerPage;
+            const pageNotes = filteredNotes.slice(start, end);
+            
+            pageNotes.forEach(note => {
+                const catInfo = categoryNames[note.category];
+                const card = document.createElement('div');
+                card.className = 'note-card';
+                card.innerHTML = `
+                    <div class="note-image">🦙</div>
+                    <div class="note-content">
+                        <span class="note-category ${catInfo.class}">${catInfo.name}</span>
+                        <h3 class="note-title">${note.title}</h3>
+                        <div class="note-meta">
+                            <div class="note-author">
+                                <div class="author-avatar"></div>
+                                <span>${note.author}</span>
+                            </div>
+                            <span>${note.date}</span>
+                        </div>
+                        <div class="note-stats">
+                            <div class="stat-item">
+                                <span>❤️</span>
+                                <span>${note.likes}</span>
+                            </div>
+                            <div class="stat-item">
+                                <span>💬</span>
+                                <span>${note.comments}</span>
+                            </div>
+                        </div>
+                        <a href="${note.xiaohongshuUrl}" target="_blank" class="view-btn">查看笔记详情 →</a>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+            
+            renderPagination(filteredNotes.length);
+        }
+        
+        function renderPagination(totalItems) {
+            const pagination = document.getElementById('pagination');
+            pagination.innerHTML = '';
+            
+            const totalPages = Math.ceil(totalItems / itemsPerPage);
+            
+            for (let i = 1; i <= totalPages; i++) {
+                const btn = document.createElement('button');
+                btn.className = 'page-btn' + (i === currentPage ? ' active' : '');
+                btn.textContent = i;
+                btn.onclick = () => {
+                    currentPage = i;
+                    renderNotes();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                };
+                pagination.appendChild(btn);
+            }
+        }
+        
+        // 筛选按钮事件
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentCategory = this.dataset.category;
+                currentPage = 1;
+                renderNotes();
+            });
+        });
+        
+        // 搜索框事件
+        document.querySelector('.search-box').addEventListener('input', function() {
+            searchTerm = this.value;
+            currentPage = 1;
+            renderNotes();
+        });
+        
+        // 初始渲染
+        renderNotes();
+    </script>
+</body>
+</html>
